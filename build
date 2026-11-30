@@ -40,7 +40,10 @@ build_mypkgs() {
       curl -fSsL --create-dirs --output-dir="srcpkgs/umbriel" -o template "https://raw.githubusercontent.com/UniversalRepository/packages/refs/heads/master/void/srcpkgs/umbriel/template"
       ./xbps-src pkg umbriel
       ;;
-
+    snapper-rollback)
+      curl -fSsL --create-dirs --output-dir="srcpkgs/snapper-rollback" -o template "https://github.com/StrixROX/snapper-rollback/releases/latest/download/srcpkg_template"
+      ./xbps-src pkg snapper-rollback
+      ;;
   esac
 }
 
