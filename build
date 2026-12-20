@@ -45,7 +45,7 @@ build_mypkgs() {
       ./xbps-src pkg snapper-rollback
       ;;
     *)
-      [ -r "srcpkgs/${$1}/template" ] && ./xbps-src pkg "$1" || printf 'WARN: Unable to find srcpkg template for: %s. Skipping\n' "$1" >&2
+      [ -r "srcpkgs/${1}/template" ] && ./xbps-src pkg "$1" || printf 'WARN: Unable to find srcpkg template for: %s. Skipping\n' "$1" >&2
       ;;
   esac
 }
