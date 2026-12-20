@@ -42,6 +42,8 @@ build_mypkgs() {
 }
 ```
 
+In order to include the srcpkg templates available in `myvoidrepo/myvoidrepo/`, run `ln -s myvoidrepo/myvoidrepo/srcpkgs/* myvoidrepo/void-packages/srcpkgs/`. After all, the `void-packages/srcpkgs` is the single source of srcpkg templates.
+
 4. Run the `update` script to pull the latest `void-packages` code, run a Void container, build the packages as per steps 2 & 3, register the packages in `myvoidrepo/repositry` and sign them. `update` calls all the other scripts (`build`, `sign`).
 
 ```bash
