@@ -1,10 +1,10 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 #
 # This script is based on: https://github.com/the-maldridge/xbps-mini-builder/blob/master/xbps-mini-builder
 #
 
-set -e pipefail
+set -euo pipefail
 
 # Jump to the directory that owns this script
 cd "${0%/*}" || exit 1
@@ -13,44 +13,59 @@ cd "${0%/*}" || exit 1
 cd void-packages || exit 2
 
 # Do we have a live build environment?
-if [ ! -d masterdir ] ; then
-    # No masterdir, go ahead and bootstrap it
-    ./xbps-src binary-bootstrap
+if [[ ! -d masterdir ]] ; then
+  # No masterdir, go ahead and bootstrap it
+  ./xbps-src binary-bootstrap
 else
-    # Have a masterdir, keep it up to date
-    ./xbps-src bootstrap-update
+  # Have a masterdir, keep it up to date
+  ./xbps-src bootstrap-update
 fi
 
 # ---
 
 build_mypkgs() {
-  case $1 in
-    genlimineconf)
-      # Pull latest srcpkg template
-      curl -fSsL --create-dirs --output-dir="srcpkgs/genlimineconf" -o template "https://github.com/StrixROX/genlimineconf/releases/latest/download/srcpkg_template"
+  local pkgname="$1"
+  local srcpkgs_dir="srcpkgs"
 
-      # Build package from template
-      ./xbps-src pkg genlimineconf
+  local srcpkgs_mod_dir="../myvoidrepo/srcpkgs"
+
+  local skip=1
+
+  # Template recipes
+  case "$pkgname" in
+    noctalia|umbriel) # external: Universal Repository
+      curl -fSsL --create-dirs --output-dir="${srcpkgs_dir}/${pkgname}" -o template "https://raw.githubusercontent.com/UniversalRepository/packages/refs/heads/master/void/srcpkgs/${pkgname}/template"
+      skip=0
       ;;
-    noctalia)
-      curl -fSsL --create-dirs --output-dir="srcpkgs/noctalia" -o template "https://raw.githubusercontent.com/UniversalRepository/packages/refs/heads/master/void/srcpkgs/noctalia/template"
-      ./xbps-src pkg noctalia
+    genlimineconf) # custom
+      curl -fSsL --create-dirs --output-dir="${srcpkgs_dir}/${pkgname}" -o template "https://github.com/StrixROX/genlimineconf/releases/latest/download/srcpkg_template"
+      skip=0
       ;;
-    umbriel)
-      curl -fSsL --create-dirs --output-dir="srcpkgs/umbriel" -o template "https://raw.githubusercontent.com/UniversalRepository/packages/refs/heads/master/void/srcpkgs/umbriel/template"
-      ./xbps-src pkg umbriel
-      ;;
-    snapper-rollback)
-      curl -fSsL --create-dirs --output-dir="srcpkgs/snapper-rollback" -o template "https://github.com/StrixROX/snapper-rollback/releases/latest/download/srcpkg_template"
-      ./xbps-src pkg snapper-rollback
+    snapper-rollback) # custom
+      curl -fSsL --create-dirs --output-dir="${srcpkgs_dir}/${pkgname}" -o template "https://github.com/StrixROX/snapper-rollback/releases/latest/download/srcpkg_template"
+      skip=0
       ;;
     *)
-      [ -r "srcpkgs/${1}/template" ] && ./xbps-src pkg "$1" || printf 'WARN: Unable to find srcpkg template for: %s. Skipping\n' "$1" >&2
+      if [[ -d "${srcpkgs_mod_dir}/${pkgname}" ]]; then
+        cp -r -- "${srcpkgs_mod_dir}/${pkgname}" "${srcpkgs_dir}/"
+      fi
+
+      [[ -r "${srcpkgs_dir}/${pkgname}/template" ]] && skip=0
       ;;
   esac
+
+  if [[ "$skip" -eq 1 || ! -r "${srcpkgs_dir}/${pkgname}/template" ]]; then
+    printf 'WARN: Unable to find srcpkg template for: %s. Skipping\n' "$1" >&2
+    return 0
+  fi
+
+  # Build package from template
+  ./xbps-src pkg "$pkgname"
 }
 
-while read -r package; do
+while IFS=$'\n' read -r package || [[ -n "$package" ]]; do
+  [[ -z "$package" ]] && continue
+
   build_mypkgs $package
 done < ../packages.list
 
