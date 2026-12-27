@@ -20,5 +20,5 @@ xbps-rindex -a *.xbps
 xbps-rindex --privkey ../private.pem --sign --signedby "StrixROX" .
 
 # Sign the packages
-xbps-rindex --privkey ../private.pem --sign-pkg *.xbps
+xbps-rindex -f --privkey ../private.pem --sign-pkg *.xbps
 
