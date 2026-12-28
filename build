@@ -67,7 +67,7 @@ build_mypkgs() {
       mkdir -p -- "$workd" "$patchd" "$configd" || return 1
 
       # Copy over void's existing kernel patches
-      cp -- "${srcpkgs_dir}/linux${kver}/patches/*" "$patchd" || return 1
+      # cp -- "${srcpkgs_dir}/linux${kver}/patches/*" "$patchd" || return 1
       # Copy over cachyos patches (don't see any other patches that I want)
 
       # Copy cachyos kernel config
