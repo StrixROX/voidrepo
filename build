@@ -73,8 +73,12 @@ build_mypkgs() {
 
       mkdir -p -- "$workd" "$patchd" "$configd" || return 1
 
-      # Copy over cachyos patches (don't see any other patches that I want)
-      # cp -- "${patchsrc}/*.patch" "$patchd" || return 1
+      # Copy over cachyos patches
+      case "$kver" in
+        6.18)
+          # don't see any patches that I want
+          ;;
+      esac
 
       # Copy cachyos kernel config
       cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig-custom" || return 1
