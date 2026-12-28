@@ -52,6 +52,7 @@ build_mypkgs() {
 
       tmpd="$(mktemp -d -- "/tmp/voidrepo.update-XXXXXX")" || return 1
       trap -- 'rm -rf "/tmp/voidrepo.update-*"' INT RETURN EXIT
+
       patchsrc="${tmpd}/patchsrc"
       configsrc="${tmpd}/configsrc"
 
@@ -72,37 +73,34 @@ build_mypkgs() {
 
       mkdir -p -- "$workd" "$patchd" "$configd" || return 1
 
-      # Copy over void's existing kernel patches
-      # cp -- "${srcpkgs_dir}/linux${kver}/patches/*" "$patchd" || return 1
       # Copy over cachyos patches (don't see any other patches that I want)
+      # cp -- "${patchsrc}/*.patch" "$patchd" || return 1
 
       # Copy cachyos kernel config
       cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig-custom" || return 1
 
-      # Copy srcpkg overrides (if any)
-      if [[ -d "${srcpkgs_mod_dir}/${pkgname}" ]]; then
-        cp -r -- "${srcpkgs_mod_dir}/${pkgname}/." "$workd/" || return 1
-        [[ -f "${configd}/mv-debug" ]] && chmod +x -- "${configd}/mv-debug" || return 1
-      fi
+      # Delete the old srcpkg, its headers and dbg packages as well
+      rm -rf -- "${srcpkgs_dir}/${pkgname}"{,-headers,-dbg} || return 1
 
-      # Copy the final srcpkg
-      rm -rf -- "${srcpkgs_dir:?}/${pkgname}" || return 1
+      # Create the final srcpkg, headers and dbg pakages
       cp -r -- "$workd" "$srcpkgs_dir/" || return 1
+      ln -sf "${pkgname}" "${srcpkgs_dir}/${pkgname}-headers" || return 1
+      ln -sf "${pkgname}" "${srcpkgs_dir}/${pkgname}-dbg" || return 1
 
       skip=0
       ;;
     *)
-      if [[ -d "${srcpkgs_mod_dir}/${pkgname}" ]]; then
-        cp -r -- "${srcpkgs_mod_dir}/${pkgname}" "${srcpkgs_dir}/"
-      fi
-
-      [[ -r "${srcpkgs_dir}/${pkgname}/template" ]] && skip=0
+      [[ -r "${srcpkgs_dir}/${pkgname}/template" || -r "${srcpkgs_mod_dir}/${pkgname}/template" ]] && skip=0
       ;;
   esac
 
   if [[ "$skip" -eq 1 || ! -r "${srcpkgs_dir}/${pkgname}/template" ]]; then
     printf 'WARN: Unable to find srcpkg template for: %s. Skipping\n' "$1" >&2
     return 0
+  fi
+
+  if [[ -d "${srcpkgs_mod_dir}/${pkgname}" ]]; then
+    cp -r -- "${srcpkgs_mod_dir}/${pkgname}" "${srcpkgs_dir}/"
   fi
 
   # Build package from template

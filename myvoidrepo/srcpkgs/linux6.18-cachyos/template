@@ -12,8 +12,6 @@ distfiles="https://github.com/CachyOS/linux/releases/download/cachyos-${version}
 
 checksum="ab3cd1846ffc5ec9b65ced560d40b11ab61f4c872110ad11482f0aae245f5818"
 
-subpackages="${pkgname}-headers ${pkgname}-dbg"
-
 python_version=3
 
 # Restrict to x86_64 for Tiger Lake builds
@@ -80,7 +78,7 @@ do_configure() {
 		ppc*) arch=powerpc; subarch=ppc;;
 		mips*) arch=mips;;
 		riscv64*) arch=riscv;;
-    *) msg_error "$pkgver: unsupported target machine $XBPS_TARGET_MACHINE\n";;
+		*) msg_error "$pkgver: unsupported target machine $XBPS_TARGET_MACHINE\n";;
 	esac
 
 	if [ -f ${FILESDIR}/${subarch:-$arch}-dotconfig-custom ]; then
@@ -112,7 +110,7 @@ do_build() {
 		ppc*) _args="zImage modules"; arch=powerpc;;
 		mips*) _args="uImage modules dtbs"; arch=mips;;
 		riscv64*) _args="Image modules dtbs"; arch=riscv;;
-    *) msg_error "$pkgver: unsupported target machine $XBPS_TARGET_MACHINE\n";;
+		*) msg_error "$pkgver: unsupported target machine $XBPS_TARGET_MACHINE\n";;
 	esac
 	export LDFLAGS=
 	export KCFLAGS="-ffile-prefix-map=$wrksrc=. -march=${_target_arch:-native} -mtune=${_target_arch:-native}"
@@ -131,7 +129,7 @@ do_install() {
 		ppc*) arch=powerpc;;
 		mips*) arch=mips;;
 		riscv*) arch=riscv;;
-    *) msg_error "$pkgver: unsupported target machine $XBPS_TARGET_MACHINE\n";;
+		*) msg_error "$pkgver: unsupported target machine $XBPS_TARGET_MACHINE\n";;
 	esac
 
 	# Run depmod after compressing modules - makes depmod.sh a noop
