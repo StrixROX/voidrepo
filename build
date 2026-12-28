@@ -31,7 +31,7 @@ build_mypkgs() {
 
   local skip=1
 
-  local kver variant tmpdir patchsrc configsrc workd patchd configd
+  local kver variant tmpdir patchsrc configsrc workd patchd configd tag
   # Template recipes
   case "$pkgname" in
     noctalia|umbriel) # external: Universal Repository
@@ -57,7 +57,13 @@ build_mypkgs() {
 
       # Clone cachyos patches and kernel config
       git clone --depth=1 "https://github.com/CachyOS/kernel-patches.git" "$patchsrc" || return 1
-      git clone --tags "https://github.com/CachyOS/linux-cachyos.git" "$configsrc" && git -C "$configsrc" checkout "tags/${kver}" || return 1
+      git clone --tags "https://github.com/CachyOS/linux-cachyos.git" "$configsrc" || return 1
+      tag="$(git -C "$configsrc" tag -l "*${kver}*" --sort=-v:refname | head -n1)"
+      if [[ -z "$tag" ]]; then
+        printf 'ERROR: No git tag matching *%s* in %s\n' "$kver" "$configsrc" >&2
+        return 1
+      fi
+      git -C "$configsrc" checkout "tags/${tag}" || return 1
 
       # Create required dirs
       workd="${tmpd}/${pkgname}"
