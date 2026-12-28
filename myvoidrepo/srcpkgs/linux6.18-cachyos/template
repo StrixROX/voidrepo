@@ -12,6 +12,8 @@ distfiles="https://github.com/CachyOS/linux/releases/download/cachyos-${version}
 
 checksum="ab3cd1846ffc5ec9b65ced560d40b11ab61f4c872110ad11482f0aae245f5818"
 
+subpackages="${pkgname}-headers ${pkgname}-dbg"
+
 python_version=3
 
 # Restrict to x86_64 for Tiger Lake builds
@@ -27,7 +29,7 @@ preserve=yes
 hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
  pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd"
 
-_kernver="${version/rc/0-rc}_${revision}"
+_kernver="${version/rc/0-rc}-cachyos_${revision}"
 triggers="kernel-hooks"
 kernel_hooks_version="${_kernver}"
 
@@ -92,7 +94,10 @@ do_configure() {
 	fi
 
 	# Always use our revision to CONFIG_LOCALVERSION to match our pkg version.
-	sed -i -e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"_${revision}\"|" .config
+  sed -i \
+		-e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"-cachyos_${revision}\"|" \
+		-e "s|^CONFIG_LOCALVERSION_AUTO=.*|# CONFIG_LOCALVERSION_AUTO is not set|" \
+		.config
 }
 
 do_build() {
