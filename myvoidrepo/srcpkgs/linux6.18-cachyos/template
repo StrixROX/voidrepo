@@ -97,6 +97,7 @@ do_configure() {
   sed -i \
 		-e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"-cachyos_${revision}\"|" \
 		-e "s|^CONFIG_LOCALVERSION_AUTO=.*|# CONFIG_LOCALVERSION_AUTO is not set|" \
+		-e 's|^\(CONFIG_DEFAULT_HOSTNAME=\).*|\1"(none)"|' \
 		.config
 }
 

@@ -79,12 +79,14 @@ build_mypkgs() {
       # Copy cachyos kernel config
       cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig-custom" || return 1
 
-      # Copy template override (if any)
-      if [[ -f "${srcpkgs_mod_dir}/${pkgname}/template" ]]; then
-        cp -- "${srcpkgs_mod_dir}/${pkgname}/template" "$workd/template" || return 1
+      # Copy srcpkg overrides (if any)
+      if [[ -d "${srcpkgs_mod_dir}/${pkgname}" ]]; then
+        cp -r -- "${srcpkgs_mod_dir}/${pkgname}/." "$workd/" || return 1
+        [[ -f "${configd}/mv-debug" ]] && chmod +x -- "${configd}/mv-debug" || return 1
       fi
 
       # Copy the final srcpkg
+      rm -rf -- "${srcpkgs_dir:?}/${pkgname}" || return 1
       cp -r -- "$workd" "$srcpkgs_dir/" || return 1
 
       skip=0
