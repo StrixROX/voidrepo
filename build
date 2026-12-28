@@ -31,6 +31,7 @@ build_mypkgs() {
 
   local skip=1
 
+  local kver variant tmpdir patchsrc configsrc workd patchd configd
   # Template recipes
   case "$pkgname" in
     noctalia|umbriel) # external: Universal Repository
@@ -43,6 +44,43 @@ build_mypkgs() {
       ;;
     snapper-rollback) # custom
       curl -fSsL --create-dirs --output-dir="${srcpkgs_dir}/${pkgname}" -o template "https://github.com/StrixROX/snapper-rollback/releases/latest/download/srcpkg_template"
+      skip=0
+      ;;
+    linux*-cachyos)
+      kver="${pkgname%%-cachyos}"; kver="${kver##linux}"
+      variant="cachyos"
+
+      tmpd="$(mktemp -d -- "/tmp/voidrepo.update-XXXXXX")" || return 1
+      trap -- 'rm -rf "/tmp/voidrepo.update-*"' INT RETURN EXIT
+      patchsrc="${tmpd}/patchsrc"
+      configsrc="${tmpd}/configsrc"
+
+      # Clone cachyos patches and kernel config
+      git clone --depth=1 "https://github.com/CachyOS/kernel-patches.git" "$patchsrc" || return 1
+      git clone --tags "https://github.com/CachyOS/linux-cachyos.git" "$configsrc" && git -C "$configsrc" checkout "tags/${kver}" || return 1
+
+      # Create required dirs
+      workd="${tmpd}/${pkgname}"
+      patchd="${workd}/patches"
+      configd="${workd}/files"
+
+      mkdir -p -- "$workd" "$patchd" "$configd" || return 1
+
+      # Copy over void's existing kernel patches
+      cp -- "${srcpkgs_dir}/linux${kver}/patches/*" "$patchd" || return 1
+      # Copy over cachyos patches (don't see any other patches that I want)
+
+      # Copy cachyos kernel config
+      cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig-custom" || return 1
+
+      # Copy template override (if any)
+      if [[ -f "${srcpkgs_mod_dir}/${pkgname}/template" ]]; then
+        cp -- "${srcpkgs_mod_dir}/${pkgname}/template" "$workd/template" || return 1
+      fi
+
+      # Copy the final srcpkg
+      cp -r -- "$workd" "$srcpkgs_dir/" || return 1
+
       skip=0
       ;;
     *)
@@ -64,9 +102,12 @@ build_mypkgs() {
 }
 
 while IFS=$'\n' read -r package || [[ -n "$package" ]]; do
-  [[ -z "$package" ]] && continue
+  [[ -z "$package" || "$package" =~ ^[[:space:]]*# ]] && continue
 
-  build_mypkgs $package
+  build_mypkgs $package || {
+    printf 'WARN: An error occured while building %s. Skipping\n' "$package" >&2
+    continue
+  }
 done < ../packages.list
 
 # ---
