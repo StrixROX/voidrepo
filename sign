@@ -20,5 +20,10 @@ xbps-rindex -a *.xbps
 xbps-rindex --privkey ../private.pem --sign --signedby "StrixROX" .
 
 # Sign the packages
-xbps-rindex -f --privkey ../private.pem --sign-pkg *.xbps
-
+for file in *.xbps; do
+  if [[ -f "${file}.sig2" ]]; then
+    xbps-rindex -f --privkey ../private.pem --sign-pkg "$file"
+  else
+    xbps-rindex --privkey ../private.pem --sign-pkg "$file"
+  fi
+done
