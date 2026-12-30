@@ -121,14 +121,14 @@ build_mypkgs() {
       ;;
   esac
 
-  if [[ "$skip" -eq 1 || ! -r "${srcpkgs_dir}/${pkgname}/template" ]]; then
-    printf 'WARN: Unable to find srcpkg template for: %s. Skipping\n' "$1" >&2
-    return 0
-  fi
-
   if [[ -d "${srcpkgs_mod_dir}/${pkgname}" ]]; then
     cp -rv -- "${srcpkgs_mod_dir}/${pkgname}" "${srcpkgs_dir}/"
   fi
+
+  if [[ "$skip" -eq 1 || ! -r "${srcpkgs_dir}/${pkgname}/template" ]]; then
+    printf 'WARN: Unable to find srcpkg template for: %s. Skipping\n' "$1" >&2
+    return 0
+  fi 
 
   # Build package from template
   ./xbps-src pkg "$pkgname"
