@@ -51,14 +51,14 @@ build_mypkgs() {
       variant="cachyos"
 
       tmpd="$(mktemp -d -- "/tmp/voidrepo.build-XXXXXX")" || return 1
-      trap -- 'rm -rf "/tmp/voidrepo.build-*"' INT RETURN EXIT
+      trap -- 'rm -rfv "/tmp/voidrepo.build-*"' INT RETURN EXIT
 
       # Create required dirs
       workd="${tmpd}/${pkgname}"
       patchd="${workd}/patches"
       configd="${workd}/files"
 
-      mkdir -p -- "$workd" "$patchd" "$configd" || return 1
+      mkdir -pv -- "$workd" "$patchd" "$configd" || return 1
 
       ###
       # Patches
@@ -97,22 +97,22 @@ build_mypkgs() {
           ;;
       esac
       # Copy cachyos kernel config
-      cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig" || return 1
+      cp -v -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig" || return 1
 
       ###
       # Move to $srcpkgs_dir
       ###
 
       # Delete any old srcpkg; its headers and dbg packages as well
-      rm -rf -- "${srcpkgs_dir}/${pkgname}" || true
-      rm -rf -- "${srcpkgs_dir}/${pkgname}-headers" || true
-      rm -rf -- "${srcpkgs_dir}/${pkgname}-dbg" || true
+      rm -rfv -- "${srcpkgs_dir}/${pkgname}" || true
+      rm -rfv -- "${srcpkgs_dir}/${pkgname}-headers" || true
+      rm -rfv -- "${srcpkgs_dir}/${pkgname}-dbg" || true
 
       # Create the final srcpkg, headers and dbg pakages
-      mkdir -p -- "${srcpkgs_dir}/${pkgname}"
-      cp -r -- "$workd" "$srcpkgs_dir/" || return 1
-      ln -sf "${pkgname}" "${srcpkgs_dir}/${pkgname}-headers" || return 1
-      ln -sf "${pkgname}" "${srcpkgs_dir}/${pkgname}-dbg" || return 1
+      mkdir -pv -- "${srcpkgs_dir}/${pkgname}"
+      cp -rv -- "$workd" "$srcpkgs_dir/" || return 1
+      ln -sfv "${pkgname}" "${srcpkgs_dir}/${pkgname}-headers" || return 1
+      ln -sfv "${pkgname}" "${srcpkgs_dir}/${pkgname}-dbg" || return 1
 
       skip=0
       ;;
@@ -127,7 +127,7 @@ build_mypkgs() {
   fi
 
   if [[ -d "${srcpkgs_mod_dir}/${pkgname}" ]]; then
-    cp -r -- "${srcpkgs_mod_dir}/${pkgname}" "${srcpkgs_dir}/"
+    cp -rv -- "${srcpkgs_mod_dir}/${pkgname}" "${srcpkgs_dir}/"
   fi
 
   # Build package from template
