@@ -1,0 +1,1 @@
+podman exec -it voidbuildenv /myvoidrepo/void-packages/xbps-src clean
