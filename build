@@ -83,12 +83,19 @@ build_mypkgs() {
       configsrc="${tmpd}/configsrc"
       git clone "https://github.com/CachyOS/linux-cachyos.git" "$configsrc" || return 1
       # Switch to correct version branch
-      if git -C "$configsrc" show-ref --verify --quiet "refs/remotes/origin/${kver}"; then
-        git -C "$configsrc" checkout -B "${kver}" "origin/${kver}" || return 1
-      else
-        printf 'ERROR: No git branch matching %s in %s\n' "$kver" "$configsrc" >&2
-        return 1
-      fi
+      case "$kver" in
+        7.4)
+          git -c "$configsrc" checkout "b98f8d1" || return 1
+          ;;
+        *)
+          if git -C "$configsrc" show-ref --verify --quiet "refs/remotes/origin/${kver}"; then
+            git -C "$configsrc" checkout -B "${kver}" "origin/${kver}" || return 1
+          else
+            printf 'ERROR: No git branch matching %s in %s\n' "$kver" "$configsrc" >&2
+            return 1
+          fi
+          ;;
+      esac
       # Copy cachyos kernel config
       cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig" || return 1
 
