@@ -50,21 +50,8 @@ build_mypkgs() {
       kver="${pkgname%%-cachyos}"; kver="${kver##linux}"
       variant="cachyos"
 
-      tmpd="$(mktemp -d -- "/tmp/voidrepo.update-XXXXXX")" || return 1
-      trap -- 'rm -rf "/tmp/voidrepo.update-*"' INT RETURN EXIT
-
-      patchsrc="${tmpd}/patchsrc"
-      configsrc="${tmpd}/configsrc"
-
-      # Clone cachyos patches and kernel config
-      git clone --depth=1 "https://github.com/CachyOS/kernel-patches.git" "$patchsrc" || return 1
-      git clone "https://github.com/CachyOS/linux-cachyos.git" "$configsrc" || return 1
-      if git -C "$configsrc" show-ref --verify --quiet "refs/remotes/origin/${kver}"; then
-        git -C "$configsrc" checkout -B "${kver}" "origin/${kver}" || return 1
-      else
-        printf 'ERROR: No git branch matching %s in %s\n' "$kver" "$configsrc" >&2
-        return 1
-      fi
+      tmpd="$(mktemp -d -- "/tmp/voidrepo.build-XXXXXX")" || return 1
+      trap -- 'rm -rf "/tmp/voidrepo.build-*"' INT RETURN EXIT
 
       # Create required dirs
       workd="${tmpd}/${pkgname}"
@@ -73,20 +60,49 @@ build_mypkgs() {
 
       mkdir -p -- "$workd" "$patchd" "$configd" || return 1
 
+      ###
+      # Patches
+      ####
+
+      # Clone cachyos kernel patches
+      patchsrc="${tmpd}/patchsrc"
+      git clone --depth=1 "https://github.com/CachyOS/kernel-patches.git" "$patchsrc" || return 1
+
       # Copy over cachyos patches
       case "$kver" in
-        6.18)
-          # don't see any patches that I want
+        6.18|7.4)
+          # <no patches needed>
           ;;
       esac
 
-      # Copy cachyos kernel config
-      cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig-custom" || return 1
+      ###
+      # Config
+      ###
 
-      # Delete the old srcpkg, its headers and dbg packages as well
-      rm -rf -- "${srcpkgs_dir}/${pkgname}"{,-headers,-dbg} || return 1
+      # Clone cachyos kernel config
+      configsrc="${tmpd}/configsrc"
+      git clone "https://github.com/CachyOS/linux-cachyos.git" "$configsrc" || return 1
+      # Switch to correct version branch
+      if git -C "$configsrc" show-ref --verify --quiet "refs/remotes/origin/${kver}"; then
+        git -C "$configsrc" checkout -B "${kver}" "origin/${kver}" || return 1
+      else
+        printf 'ERROR: No git branch matching %s in %s\n' "$kver" "$configsrc" >&2
+        return 1
+      fi
+      # Copy cachyos kernel config
+      cp -- "${configsrc}/linux-cachyos/config" "${configd}/x86_64-dotconfig" || return 1
+
+      ###
+      # Move to $srcpkgs_dir
+      ###
+
+      # Delete any old srcpkg; its headers and dbg packages as well
+      rm -rf -- "${srcpkgs_dir}/${pkgname}" || true
+      rm -rf -- "${srcpkgs_dir}/${pkgname}-headers" || true
+      rm -rf -- "${srcpkgs_dir}/${pkgname}-dbg" || true
 
       # Create the final srcpkg, headers and dbg pakages
+      mkdir -p -- "${srcpkgs_dir}/${pkgname}"
       cp -r -- "$workd" "$srcpkgs_dir/" || return 1
       ln -sf "${pkgname}" "${srcpkgs_dir}/${pkgname}-headers" || return 1
       ln -sf "${pkgname}" "${srcpkgs_dir}/${pkgname}-dbg" || return 1
