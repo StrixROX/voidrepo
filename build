@@ -85,7 +85,7 @@ build_mypkgs() {
       # Switch to correct version branch
       case "$kver" in
         7.4)
-          git -c "$configsrc" checkout "b98f8d1" || return 1
+          git -C "$configsrc" checkout "b98f8d1" || return 1
           ;;
         *)
           if git -C "$configsrc" show-ref --verify --quiet "refs/remotes/origin/${kver}"; then
