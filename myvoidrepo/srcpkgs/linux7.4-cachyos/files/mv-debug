@@ -1,5 +1,9 @@
 #!/bin/sh
-set -eu
+set -e
+LOGFILE="${LOGFILE:-/tmp/mv-debug.log}"
+mkdir -p "${LOGFILE%/*}"
+exec >>"$LOGFILE" 2>&1
+printf '\n--- OBJCOPY=%s | STRIP=%s | DEST_DIR=%s | mod=%s ---\n' "$OBJCOPY" "$STRIP" "$DESTDIR" "$1" >&2
 mod=$1
 : "${OBJCOPY:=objcopy}"
 : "${STRIP:=strip}"
