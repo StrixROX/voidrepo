@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-LOGFILE="${LOGFILE:-/tmp/mv-debug.log}"
+LOGFILE="${LOGFILE:-tmp/mv-debug.log}"
 mkdir -p "${LOGFILE%/*}"
 exec >>"$LOGFILE" 2>&1
 printf '\n--- OBJCOPY=%s | STRIP=%s | DEST_DIR=%s | mod=%s ---\n' "$OBJCOPY" "$STRIP" "$DESTDIR" "$1" >&2
