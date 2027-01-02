@@ -24,7 +24,7 @@ noshlibprovides=yes
 preserve=yes
 
 hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
- pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd binutils"
+ pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd"
 
 _kernver="${version/rc/0-rc}-cachyos_${revision}"
 triggers="kernel-hooks"
@@ -105,6 +105,10 @@ do_configure() {
 		-e "s|^\(CONFIG_LOCALVERSION=\).*|\1\"-cachyos_${revision}\"|" \
 		-e "s|^\(CONFIG_LOCALVERSION_AUTO=\).*|\# CONFIG_LOCALVERSION_AUTO is not set|" \
 		-e "s|^\(CONFIG_DEFAULT_HOSTNAME=\).*|\1\"\(none\)\"|" \
+		-e "s|^\(CONFIG_DEBUG_INFO=\).*|\# CONFIG_DEBUG_INFO is not set|" \
+		-e "s|^\(CONFIG_DEBUG_INFO_DWARF5=\).*|\# CONFIG_DEBUG_INFO_DWARF5 is not set|" \
+		-e "s|^\(CONFIG_DEBUG_INFO_BTF=\).*|\# CONFIG_DEBUG_INFO_BTF is not set|" \
+		-e "s|^\(CONFIG_DEBUG_INFO_BTF_MODULES=\).*|\# CONFIG_DEBUG_INFO_BTF_MODULES is not set|" \
 		.config
 }
 

@@ -1,15 +1,8 @@
 #!/bin/sh
-set -e
-LOGFILE="${LOGFILE:-tmp/mv-debug.log}"
-mkdir -p "${LOGFILE%/*}"
-exec >>"$LOGFILE" 2>&1
-printf '\n--- OBJCOPY=%s | STRIP=%s | DEST_DIR=%s | mod=%s ---\n' "$OBJCOPY" "$STRIP" "$DESTDIR" "$1" >&2
 mod=$1
-: "${OBJCOPY:=objcopy}"
-: "${STRIP:=strip}"
 mkdir -p usr/lib/debug/${mod%/*}
-$OBJCOPY -v --only-keep-debug --compress-debug-sections $mod usr/lib/debug/$mod
-$OBJCOPY -v --add-gnu-debuglink=${DESTDIR}/usr/lib/debug/$mod $mod
-/usr/bin/$STRIP -v --strip-debug $mod
+$OBJCOPY --only-keep-debug --compress-debug-sections $mod usr/lib/debug/$mod
+$OBJCOPY --add-gnu-debuglink=${DESTDIR}/usr/lib/debug/$mod $mod
+/usr/bin/$STRIP --strip-debug $mod
 $SIGN_FILE $mod
 zstd -T1 --rm -f -q $mod
